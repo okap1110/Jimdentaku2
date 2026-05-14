@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>モトジム電卓</title>
+    <style>
+        :root {
+            --primary: #007AFF;
+            --bg: #000000;
+            --card-bg: rgba(28, 28, 30, 0.9);
+            --input-bg: #2C2C2E;
+            --text: #FFFFFF;
+            --text-dim: #8E8E93;
+            --accent: #32D74B;
+        }
+
+        body {
+            font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom);
+            display: flex;
+            justify-content: center;
+            align-items: center; /* 中央寄せ */
+            height: 100vh;
+            overflow: hidden; /* スクロール無効 */
+            font-size: 14px; /* 全体基準を少し小さく */
+        }
+
+        .container {
+            width: 100%;
+            max-width: 380px; /* iPhone SEなども考慮 */
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 15px; /* パディングを縮小 */
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: 8px; /* 要素間の隙間 */
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 1.4rem; /* 小さく */
+            margin: 0 0 10px;
+            background: linear-gradient(180deg, #fff 0%, #a1a1a1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-label {
+            display: flex;
+            align-items: center;
+            font-size: 0.7rem; /* 小さく */
+            font-weight: 600;
+            color: var(--text-dim);
+            margin: 2px 0 0;
+            text-transform: uppercase;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 4px; /* 隙間を縮小 */
+            background: var(--input-bg);
+            padding: 8px 10px; /* パディングを縮小 */
+            border-radius: 12px;
+            border: 1px solid transparent;
+        }
+
+        .input-group:focus-within {
+            border-color: var(--primary);
+            background: #3a3a3c;
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-size: 1.1rem; /* 少し小さく */
+            font-weight: 500;
+            width: 100%;
+            text-align: center;
+            outline: none;
+            padding: 0; /* 余計なパディング排除 */
+        }
+
+        .unit { color: var(--text-dim); font-size: 0.7rem; }
+
+        .btn-clear {
+            width: 100%;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            background: rgba(255, 59, 48, 0.15);
+            color: #FF453A;
+            margin: 5px 0;
+        }
+
+        .results {
+            border-top: 1px solid rgba(255,255,255,0.08);
+            padding-top: 10px;
+            margin-top: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px; /* 隙間 */
+        }
+
+        .my-score {
+            background: linear-gradient(135deg, rgba(0,122,255,0.2) 0%, rgba(0,122,255,0) 100%);
+            border: 1px solid rgba(0,122,255,0.25);
+            border-radius: 14px;
+            padding: 10px 15px;
+            display: flex; /* 横並び */
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .my-score-label {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .my-score-val {
+            font-size: 1.5rem; /* 小さく、横に長く */
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 0 15px rgba(0,122,255,0.3);
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .pct-label { color: var(--text-dim); font-weight: 500; font-size: 0.8rem; }
+        .time-val { font-family: "SF Mono", Menlo, monospace; font-weight: 600; font-size: 0.9rem; color: #fff; text-align: right;}
+
+        /* 入力がない時のスタイル */
+        .empty { color: #333 !important; }
+
+        /* iPhone SE（第1世代）などの極端に狭い画面用調整 */
+        @media screen and (max-height: 570px) {
+            h1 { font-size: 1.1rem; }
+            .card { padding: 10px; gap: 4px; }
+            .input-group { padding: 6px 8px; }
+            .my-score { padding: 8px 12px; margin-bottom: 4px; }
+            .my-score-val { font-size: 1.2rem; }
+            .row { padding: 4px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>モトジム電卓</h1>
+        
+        <div class="section-label">🏆 TOP TIME</div>
+        <div class="input-group">
+            <input type="number" id="tM" placeholder="0" inputmode="numeric" oninput="run()"> <span class="unit">分</span>
+            <input type="number" id="tS" placeholder="00" inputmode="numeric" oninput="run()"> <span class="unit">秒</span>
+            <input type="number" id="tMs" placeholder="000" inputmode="numeric" oninput="run()">
+        </div>
+
+        <div class="section-label">👤 MY TIME</div>
+        <div class="input-group">
+            <input type="number" id="mM" placeholder="0" inputmode="numeric" oninput="run()"> <span class="unit">分</span>
+            <input type="number" id="mS" placeholder="00" inputmode="numeric" oninput="run()"> <span class="unit">秒</span>
+            <input type="number" id="mMs" placeholder="000" inputmode="numeric" oninput="run()">
+        </div>
+
+        <button class="btn-clear" onclick="resetAll()">すべてクリア</button>
+
+        <div id="res" class="results">
+            <div class="my-score">
+                <span class="my-score-label">YOUR RATIO</span>
+                <span id="myPct" class="my-score-val">---</span>
+            </div>
+            
+            <div class="row"><span class="pct-label">105%</span><span class="time-val empty" id="r105">0m 00.000s</span></div>
+            <div class="row"><span class="pct-label">110%</span><span class="time-val empty" id="r110">0m 00.000s</span></div>
+            <div class="row"><span class="pct-label">115%</span><span class="time-val empty" id="r115">0m 00.000s</span></div>
+            <div class="row"><span class="pct-label">120%</span><span class="time-val empty" id="r120">0m 00.000s</span></div>
+            <div class="row"><span class="pct-label">150%</span><span class="time-val empty" id="r150">0m 00.000s</span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+function fmt(sec) {
+    if (!sec || sec <= 0) return "0m 00.000s";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    const ms = Math.round((sec % 1) * 1000);
+    // 画面が狭いので余計なゼロ詰めを少し減らす検討もありましたが、視認性重視で維持
+    return `${m}m ${String(s).padStart(2,'0')}.${String(ms).padStart(3,'0')}s`;
+}
+
+function resetAll() {
+    ['tM','tS','tMs','mM','mS','mMs'].forEach(id => document.getElementById(id).value = '');
+    run(); 
+}
+
+function run() {
+    const v = (id) => {
+        const val = document.getElementById(id).value;
+        return val === "" ? 0 : parseFloat(val);
+    };
+
+    const top = (v('tM')*60) + v('tS') + (v('tMs')/1000);
+    const my = (v('mM')*60) + v('mS') + (v('mMs')/1000);
+
+    const myPctElem = document.getElementById('myPct');
+    if (top > 0 && my > 0) {
+        myPctElem.innerText = ((my/top)*100).toFixed(3) + '%';
+        myPctElem.style.opacity = "1";
+    } else {
+        myPctElem.innerText = "---";
+        myPctElem.style.opacity = "0.2"; // 入力ない時はさらに薄く
+    }
+
+    const list = { r105:1.05, r110:1.1, r115:1.15, r120:1.2, r150:1.5 };
+    for (let k in list) {
+        const elem = document.getElementById(k);
+        if (top > 0) {
+            elem.innerText = fmt(top * list[k]);
+            elem.classList.remove('empty');
+        } else {
+            elem.innerText = "0m 00.000s";
+            elem.classList.add('empty');
+        }
+    }
+}
+</script>
+
+</body>
+</html>
